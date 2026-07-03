@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boiling Point Academy — School Management System</title>
+<style>
+  :root{
+    --navy:#122a4a;
+    --navy-2:#1c3a63;
+    --gold:#e0a92e;
+    --flame:#e8621c;
+    --bg:#f4f6fb;
+    --card:#ffffff;
+    --line:#e2e8f0;
+    --text:#1f2a3d;
+    --muted:#64748b;
+    --green:#16a34a;
+    --red:#dc2626;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Roboto,Arial,sans-serif;}
+  body{background:var(--bg);color:var(--text);}
+
+  /* HEADER */
+  header{
+    background:linear-gradient(135deg,var(--navy),var(--navy-2));
+    color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;
+    box-shadow:0 2px 12px rgba(0,0,0,.15);position:sticky;top:0;z-index:50;
+  }
+  header .logo{
+    width:52px;height:52px;border-radius:50%;background:#fff;display:flex;
+    align-items:center;justify-content:center;font-size:26px;flex-shrink:0;
+  }
+  header h1{font-size:20px;letter-spacing:.5px;}
+  header p{font-size:12px;color:var(--gold);letter-spacing:2px;text-transform:uppercase;}
+
+  /* NAV */
+  nav{background:var(--card);display:flex;gap:4px;padding:0 16px;border-bottom:1px solid var(--line);
+     overflow-x:auto;position:sticky;top:80px;z-index:40;}
+  nav button{
+    background:none;border:none;padding:14px 18px;cursor:pointer;font-size:14px;
+    font-weight:600;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap;
+  }
+  nav button.active{color:var(--flame);border-bottom-color:var(--flame);}
+  nav button:hover{color:var(--navy);}
+
+  /* LAYOUT */
+  main{max-width:1100px;margin:24px auto;padding:0 16px;}
+  .page{display:none;animation:fade .3s ease;}
+  .page.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  h2.title{font-size:22px;margin-bottom:4px;color:var(--navy);}
+  p.sub{color:var(--muted);margin-bottom:20px;font-size:14px;}
+
+  /* CARDS */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px;}
+  .card{background:var(--card);border-radius:14px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.05);
+        border-left:5px solid var(--flame);}
+  .card .num{font-size:30px;font-weight:800;color:var(--navy);}
+  .card .lbl{color:var(--muted);font-size:13px;margin-top:4px;}
+  .card:nth-child(2){border-left-color:var(--gold);}
+  .card:nth-child(3){border-left-color:var(--green);}
+  .card:nth-child(4){border-left-color:var(--navy);}
+
+  /* PANELS */
+  .panel{background:var(--card);border-radius:14px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,.05);
+         margin-bottom:22px;}
+  .panel h3{color:var(--navy);margin-bottom:16px;font-size:17px;}
+
+  /* FORM */
+  .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;}
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:5px;color:var(--navy);}
+  input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;}
+  input:focus,select:focus{outline:none;border-color:var(--flame);}
+
+  .btn{background:var(--flame);color:#fff;border:none;padding:11px 22px;border-radius:8px;
+       font-weight:700;cursor:pointer;font-size:14px;margin-top:8px;}
+  .btn:hover{background:#c9500f;}
+  .btn.navy{background:var(--navy);} .btn.navy:hover{background:#0d1f38;}
+  .btn.sm{padding:6px 12px;font-size:12px;margin:0;}
+  .btn.gray{background:#94a3b8;} .btn.gray:hover{background:#64748b;}
+  .btn.red{background:var(--red);} .btn.red:hover{background:#b91c1c;}
+
+  /* TABLE */
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);}
+  th{background:var(--navy);color:#fff;font-size:12px;text-transform:uppercase;letter-spacing:.5px;}
+  tr:hover td{background:#f8fafc;}
+  .empty{text-align:center;color:var(--muted);padding:30px;}
+  .badge{padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;}
+  .badge.paid{background:#dcfce7;color:var(--green);}
+  .badge.owing{background:#fee2e2;color:var(--red);}
+  .table-wrap{overflow-x:auto;}
+
+  .row-flex{display:flex;gap:10px;flex-wrap:wrap;align-items:end;}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+  .grade-A{color:var(--green);font-weight:700;}
+  .grade-F{color:var(--red);font-weight:700;}
+
+  footer{text-align:center;padding:22px;color:var(--muted);font-size:13px;}
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:14px 20px;
+         border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.25);opacity:0;transform:translateY(20px);
+         transition:.3s;z-index:100;}
+  .toast.show{opacity:1;transform:none;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🔥</div>
+  <div>
+    <h1>BOILING POINT ACADEMY</h1>
+    <p>Primary &amp; Secondary School</p>
+  </div>
+</header>
+
+<nav>
+  <button class="active" onclick="show('dashboard',this)">🏠 Dashboard</button>
+  <button onclick="show('students',this)">👨‍🎓 Students</button>
+  <button onclick="show('results',this)">📊 Results &amp; Progress</button>
+  <button onclick="show('fees',this)">💰 School Fees</button>
+</nav>
+
+<main>
+
+  <!-- DASHBOARD -->
+  <section id="dashboard" class="page active">
+    <h2 class="title">Welcome, Administrator</h2>
+    <p class="sub">Overview of Boiling Point Academy</p>
+    <div class="cards">
+      <div class="card"><div class="num" id="statStudents">0</div><div class="lbl">Total Students</div></div>
+      <div class="card"><div class="num" id="statClasses">0</div><div class="lbl">Active Classes</div></div>
+      <div class="card"><div class="num" id="statPaid">₦0</div><div class="lbl">Fees Collected</div></div>
+      <div class="card"><div class="num" id="statOwing">₦0</div><div class="lbl">Outstanding Fees</div></div>
+    </div>
+    <div class="panel">
+      <h3>Recent Students</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Class</th><th>Gender</th></tr></thead>
+          <tbody id="recentBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- STUDENTS -->
+  <section id="students" class="page">
+    <h2 class="title">Student Records</h2>
+    <p class="sub">Register and manage student information</p>
+    <div class="panel">
+      <h3>➕ Register New Student</h3>
+      <div class="form-grid">
+        <div><label>Full Name</label><input id="sName" placeholder="e.g. John Doe"></div>
+        <div><label>Class</label>
+          <select id="sClass">
+            <option value="">-- Select --</option>
+            <optgroup label="Primary">
+              <option>Primary 1</option><option>Primary 2</option><option>Primary 3</option>
+              <option>Primary 4</option><option>Primary 5</option><option>Primary 6</option>
+            </optgroup>
+            <optgroup label="Secondary">
+              <option>JSS 1</option><option>JSS 2</option><option>JSS 3</option>
+              <option>SSS 1</option><option>SSS 2</option><option>SSS 3</option>
+            </optgroup>
+          </select>
+        </div>
+        <div><label>Gender</label><select id="sGender"><option value="">--</option><option>Male</option><option>Female</option></select></div>
+        <div><label>Age</label><input id="sAge" type="number" min="3" max="25" placeholder="Age"></div>
+        <div><label>Parent / Guardian</label><input id="sParent" placeholder="Guardian name"></div>
+        <div><label>Phone</label><input id="sPhone" placeholder="Contact number"></div>
+      </div>
+      <button class="btn" onclick="addStudent()">Register Student</button>
+    </div>
+    <div class="panel">
+      <div class="toolbar">
+        <h3>Student List</h3>
+        <input id="search" placeholder="🔍 Search name or class..." style="max-width:260px" oninput="renderStudents()">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Class</th><th>Gender</th><th>Age</th><th>Guardian</th><th>Phone</th><th>Action</th></tr></thead>
+          <tbody id="studBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="page">
+    <h2 class="title">Results &amp; Academic Progress</h2>
+    <p class="sub">Enter scores and track student performance</p>
+    <div class="panel">
+      <h3>➕ Record a Result</h3>
+      <div class="form-grid">
+        <div><label>Student</label><select id="rStudent"></select></div>
+        <div><label>Subject</label>
+          <select id="rSubject">
+            <option>Mathematics</option><option>English Language</option><option>Basic Science</option>
+            <option>Social Studies</option><option>Civic Education</option><option>Computer Studies</option>
+            <option>Physics</option><option>Chemistry</option><option>Biology</option>
+            <option>Economics</option><option>Geography</option><option>Agricultural Science</option>
+          </select>
+        </div>
+        <div><label>Term</label><select id="rTerm"><option>1st Term</option><option>2nd Term</option><option>3rd Term</option></select></div>
+        <div><label>Score (%)</label><input id="rScore" type="number" min="0" max="100" placeholder="0 - 100"></div>
+      </div>
+      <button class="btn" onclick="addResult()">Save Result</button>
+    </div>
+    <div class="panel">
+      <h3>Results Sheet</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Student</th><th>Class</th><th>Subject</th><th>Term</th><th>Score</th><th>Grade</th><th>Remark</th><th></th></tr></thead>
+          <tbody id="resBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEES -->
+  <section id="fees" class="page">
+    <h2 class="title">School Fees Payments</h2>
+    <p class="sub">Record and track fee payments</p>
+    <div class="panel">
+      <h3>➕ Record a Payment</h3>
+      <div class="form-grid">
+        <div><label>Student</label><select id="fStudent"></select></div>
+        <div><label>Term</label><select id="fTerm"><option>1st Term</option><option>2nd Term</option><option>3rd Term</option></select></div>
+        <div><label>Total Fee (₦)</label><input id="fTotal" type="number" placeholder="e.g. 50000"></div>
+        <div><label>Amount Paid (₦)</label><input id="fPaid" type="number" placeholder="Amount"></div>
+        <div><label>Method</label><select id="fMethod"><option>Cash</option><option>Bank Transfer</option><option>POS</option><option>Cheque</option></select></div>
+        <div><label>Date</label><input id="fDate" type="date"></div>
+      </div>
+      <button class="btn" onclick="addFee()">Record Payment</button>
+    </div>
+    <div class="panel">
+      <h3>Payment Records</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Student</th><th>Class</th><th>Term</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Method</th><th>Date</th><th></th></tr></thead>
+          <tbody id="feeBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>© <span id="year"></span> Boiling Point Academy — School Management System 🔥</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- DATA STORE (localStorage) ---------- */
+const DB={
+  get:(k)=>JSON.parse(localStorage.getItem('bpa_'+k)||'[]'),
+  set:(k,v)=>localStorage.setItem('bpa_'+k,JSON.stringify(v))
+};
+let students=DB.get('students'), results=DB.get('results'), fees=DB.get('fees');
+
+/* ---------- HELPERS ---------- */
+function save(){DB.set('students',students);DB.set('results',results);DB.set('fees',fees);}
+function money(n){return '₦'+Number(n||0).toLocaleString();}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);}
+function show(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  refreshAll();
+}
+function grade(s){
+  s=Number(s);
+  if(s>=70)return['A','Excellent','grade-A'];
+  if(s>=60)return['B','Very Good','grade-A'];
+  if(s>=50)return['C','Good',''];
+  if(s>=45)return['D','Pass',''];
+  if(s>=40)return['E','Weak Pass',''];
+  return['F','Fail','grade-F'];
+}
+function studentName(id){const s=students.find(x=>x.id==id);return s?s.name:'—';}
+function studentClass(id){const s=students.find(x=>x.id==id);return s?s.cls:'—';}
+
+/* ---------- STUDENTS ---------- */
+function addStudent(){
+  const name=sName.value.trim(), cls=sClass.value;
+  if(!name||!cls){toast('⚠️ Enter name and select class');return;}
+  const id='BPA'+String(Date.now()).slice(-5);
+  students.push({id,name,cls,gender:sGender.value||'—',age:sAge.value||'—',
+    parent:sParent.value||'—',phone:sPhone.value||'—'});
+  save();
+  sName.value=sClass.value=sGender.value=sAge.value=sParent.value=sPhone.value='';
+  toast('✅ Student registered: '+name);
+  renderStudents();refreshAll();
+}
+function delStudent(id){
+  if(!confirm('Delete this student and all their records?'))return;
+  students=students.filter(s=>s.id!==id);
+  results=results.filter(r=>r.sid!==id);
+  fees=fees.filter(f=>f.sid!==id);
+  save();renderStudents();refreshAll();toast('🗑️ Student removed');
+}
+function renderStudents(){
+  const q=(document.getElementById('search')?.value||'').toLowerCase();
+  const list=students.filter(s=>s.name.toLowerCase().includes(q)||s.cls.toLowerCase().includes(q));
+  studBody.innerHTML=list.length?list.map(s=>`
+    <tr><td>${s.id}</td><td>${s.name}</td><td>${s.cls}</td><td>${s.gender}</td>
+    <td>${s.age}</td><td>${s.parent}</td><td>${s.phone}</td>
+    <td><button class="btn sm red" onclick="delStudent('${s.id}')">Delete</button></td></tr>`).join('')
+    :`<tr><td colspan="8" class="empty">No students found. Register one above.</td></tr>`;
+}
+
+/* ---------- RESULTS ---------- */
+function addResult(){
+  const sid=rStudent.value, score=rScore.value;
+  if(!sid){toast('⚠️ Select a student');return;}
+  if(score===''||score<0||score>100){toast('⚠️ Enter valid score (0-100)');return;}
+  results.push({id:Date.now(),sid,subject:rSubject.value,term:rTerm.value,score:Number(score)});
+  save();rScore.value='';toast('✅ Result saved');renderResults();
+}
+function delResult(id){results=results.filter(r=>r.id!==id);save();renderResults();}
+function renderResults(){
+  resBody.innerHTML=results.length?results.map(r=>{
+    const[g,rem,cl]=grade(r.score);
+    return `<tr><td>${studentName(r.sid)}</td><td>${studentClass(r.sid)}</td><td>${r.subject}</td>
+      <td>${r.term}</td><td>${r.score}%</td><td class="${cl}">${g}</td><td>${rem}</td>
+      <td><button class="btn sm gray" onclick="delResult(${r.id})">✕</button></td></tr>`;
+  }).join('')
+  :`<tr><td colspan="8" class="empty">No results recorded yet.</td></tr>`;
+}
+
+/* ---------- FEES ---------- */
+function addFee(){
+  const sid=fStudent.value, total=Number(fTotal.value), paid=Number(fPaid.value);
+  if(!sid){toast('⚠️ Select a student');return;}
+  if(!total||paid===''){toast('⚠️ Enter total fee and amount paid');return;}
+  fees.push({id:Date.now(),sid,term:fTerm.value,total,paid,
+    method:fMethod.value,date:fDate.value||new Date().toISOString().slice(0,10)});
+  save();fTotal.value=fPaid.value='';toast('✅ Payment recorded');renderFees();refreshAll();
+}
+function delFee(id){fees=fees.filter(f=>f.id!==id);save();renderFees();refreshAll();}
+function renderFees(){
+  feeBody.innerHTML=fees.length?fees.map(f=>{
+    const bal=f.total-f.paid, paidUp=bal<=0;
+    return `<tr><td>${studentName(f.sid)}</td><td>${studentClass(f.sid)}</td><td>${f.term}</td>
+      <td>${money(f.total)}</td><td>${money(f.paid)}</td><td>${money(bal)}</td>
+      <td><span class="badge ${paidUp?'paid':'owing'}">${paidUp?'PAID':'OWING'}</span></td>
+      <td>${f.method}</td><td>${f.date}</td>
+      <td><button class="btn sm gray" onclick="delFee(${f.id})">✕</button></td></tr>`;
+  }).join('')
+  :`<tr><td colspan="10" class="empty">No payments recorded yet.</td></tr>`;
+}
+
+/* ---------- DASHBOARD & DROPDOWNS ---------- */
+function refreshAll(){
+  // dropdowns
+  const opts='<option value="">-- Select Student --</option>'+
+    students.map(s=>`<option value="${s.id}">${s.name} (${s.cls})</option>`).join('');
+  rStudent.innerHTML=opts; fStudent.innerHTML=opts;
+  // stats
+  statStudents.textContent=students.length;
+  statClasses.textContent=new Set(students.map(s=>s.cls)).size;
+  statPaid.textContent=money(fees.reduce((a,f)=>a+f.paid,0));
+  statOwing.textContent=money(fees.reduce((a,f)=>a+Math.max(0,f.total-f.paid),0));
+  // recent
+  recentBody.innerHTML=students.slice(-5).reverse().map(s=>
+    `<tr><td>${s.id}</td><td>${s.name}</td><td>${s.cls}</td><td>${s.gender}</td></tr>`).join('')
+    ||`<tr><td colspan="4" class="empty">No students yet.</td></tr>`;
+}
+
+/* ---------- INIT ---------- */
+document.getElementById('year').textContent=new Date().getFullYear();
+renderStudents();renderResults();renderFees();refreshAll();
+</script>
+</body>
+</html>
